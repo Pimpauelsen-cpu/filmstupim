@@ -11,7 +11,7 @@ const app=express();
 app.use(express.static(path.join(__dirname, "site")));
 
 app.get("/", (req, res) => {
-  res.sendFile(path.join(__dirname, "site", "index.html"));
+ res.sendFile(path.join(__dirname, 'site', 'index.html'));
 });
 const httpServer=http.createServer(app);
 const allowedOrigins=(process.env.CORS_ORIGIN||'*').split(',').map(x=>x.trim());
@@ -27,7 +27,7 @@ const takeUpload=multer({dest:takeDir,limits:{fileSize:100*1024*1024}});
 const rooms=new Map();
 const run=(cmd,args,opts={})=>new Promise((resolve,reject)=>{const p=spawn(cmd,args,opts);let out='',err='';p.stdout?.on('data',d=>out+=d);p.stderr?.on('data',d=>err+=d);p.on('error',reject);p.on('close',c=>c===0?resolve({out,err}):reject(new Error((err||out||`${cmd} stopte met code ${c}`).slice(-1800))))});
 app.use((req,res,next)=>{const origin=req.headers.origin;if(!origin||allowedOrigins.includes('*')||allowedOrigins.includes(origin)){res.header('Access-Control-Allow-Origin',origin||'*');res.header('Vary','Origin');res.header('Access-Control-Allow-Headers','Content-Type, Authorization');res.header('Access-Control-Allow-Methods','GET,POST,OPTIONS');}if(req.method==='OPTIONS')return res.sendStatus(204);next();});
-app.use(express.json({limit:'5mb'}));
+app.use(express.static(path.join(__dirname, 'site')));
 app.get('/api/health',(req,res)=>res.json({ok:true,service:'Filmstupim',video:!!currentVideo,background:fs.existsSync(currentBackground),python:process.env.PYTHON||'python3',ffmpeg:'required'}));
 app.get('/media/current',(req,res)=>{if(!currentVideo||!fs.existsSync(currentVideo))return res.status(404).send('Nog geen film geüpload.');res.sendFile(currentVideo)});
 app.post('/api/video',videoUpload.single('video'),(req,res)=>{if(!req.file)return res.status(400).json({error:'Geen video ontvangen.'});const ext=(path.extname(req.file.originalname)||'.mp4').toLowerCase();const dest=path.join(uploadDir,'current'+ext);try{if(currentVideo&&fs.existsSync(currentVideo))fs.unlinkSync(currentVideo);fs.renameSync(req.file.path,dest);currentVideo=dest;try{if(fs.existsSync(currentBackground))fs.unlinkSync(currentBackground)}catch{}const room=req.body.room||'';if(room)io.to(room).emit('video-ready',{url:'/media/current',name:req.file.originalname});res.json({ok:true,url:'/media/current',name:req.file.originalname})}catch(e){res.status(500).json({error:'Video opslaan mislukt: '+e.message})}});
