@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100d1c">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Filmstupim"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-192.png">
+<title>Filmstupim — Solo & samen nasynchroniseren</title>
+<style>
+:root{--bg:#0e0b17;--panel:#191526;--panel2:#211b31;--stroke:#38304b;--text:#f7f3ff;--muted:#aaa1bd;--purple:#a78bfa;--pink:#ed8bd2;--green:#60d6a5;--red:#ff7189}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -10%,#3b2460 0,transparent 36%),var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+header{height:66px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid var(--stroke);position:sticky;top:0;background:#100d1ced;backdrop-filter:blur(16px);z-index:10}
+.logo{font-size:22px;font-weight:900;letter-spacing:-.8px}.logo b{color:var(--purple)}.state{font-size:12px;border:1px solid var(--stroke);border-radius:30px;padding:7px 11px;color:var(--muted)}
+main{max-width:1320px;margin:auto;padding:20px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(310px,.8fr);gap:16px}
+.panel{background:linear-gradient(145deg,#1c1729,#15111f);border:1px solid var(--stroke);border-radius:17px;padding:16px;min-width:0}
+.stack{display:flex;flex-direction:column;gap:14px;min-width:0}h1{font-size:26px;margin:0 0 4px}h2{font-size:17px;margin:0 0 12px}.muted{color:var(--muted)}.tiny{font-size:12px;color:var(--muted)}
+.video{aspect-ratio:16/9;background:#050409;border-radius:12px;overflow:hidden;display:grid;place-items:center}.video video{width:100%;height:100%;object-fit:contain}.placeholder{color:var(--muted);text-align:center;padding:20px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{min-width:0}.grow{flex:1}
+button,.file{border:1px solid var(--stroke);background:var(--panel2);color:var(--text);padding:10px 12px;border-radius:10px;font-weight:650;cursor:pointer;font:inherit;font-size:13px}
+button.primary{background:linear-gradient(110deg,#8060e8,#b65ec6);border:0}button.good{background:#164a3a;border-color:#246a54}button.warn{color:#ff9baa}button:disabled{opacity:.45;cursor:not-allowed}
+input,select,textarea{width:100%;background:#100d19;border:1px solid var(--stroke);border-radius:9px;color:var(--text);padding:10px;font:inherit;font-size:13px;min-width:0}
+input[type=file]{display:none}label.file{display:inline-flex;align-items:center;gap:6px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.formgrid .wide{grid-column:1/-1}
+.people,.roles,.dialogues{display:flex;flex-direction:column;gap:8px}.person,.role,.dialogue{background:#100d19;border:1px solid var(--stroke);border-radius:11px;padding:10px}
+.person,.role{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px}.dialogue{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px}.time{color:var(--purple);font-weight:800;font-variant-numeric:tabular-nums}.dialogue p{margin:0 0 8px;overflow-wrap:anywhere}.dialogue .meta{font-size:11px;color:var(--muted);margin-top:5px}
+.dialogues{max-height:440px;overflow:auto}.tag{display:inline-block;background:#35274e;color:#e3d8ff;border-radius:20px;padding:3px 8px;font-size:11px}
+hr{border:0;border-top:1px solid var(--stroke);margin:14px 0}.notice{padding:10px;border:1px solid #57477c;background:#211a32;border-radius:10px;font-size:12px;color:#d9cdef}
+progress{width:100%;height:8px;accent-color:var(--purple)}
+.audio{width:100%;height:30px}.wave{width:100%;height:54px;background:#171326;border-radius:8px;display:block;margin:7px 0}.ai-pill{display:inline-block;border:1px solid #3b725e;color:#a6f1ce;border-radius:20px;padding:3px 8px;font-size:11px}
+@media(max-width:900px){main{grid-template-columns:1fr;padding:12px}.right{display:grid;grid-template-columns:1fr 1fr}.right .panel:last-child{grid-column:1/-1}}
+@media(max-width:560px){header{padding:0 13px}.logo{font-size:19px}main{padding:9px}.right{display:flex}.formgrid{grid-template-columns:1fr}.formgrid .wide{grid-column:auto}.dialogue{grid-template-columns:52px minmax(0,1fr)}}
+</style></head>
+<body>
+<header><div class="logo">Filmstu<b>pim</b> <span class="tag">STUDIO</span></div><div class="state" id="connection">● Offline</div></header>
+<main>
+<section class="stack">
+ <div class="panel">
+  <h1>Jullie eigen nasynchronisatie-studio</h1><p class="muted" style="margin:0 0 14px">Werk alleen of samen: verdeel rollen en neem je eigen stemmen op.</p>
+  <div class="video"><video id="movie" controls playsinline></video><div class="placeholder" id="empty">Upload een filmfragment om te beginnen</div></div>
+  <div class="row" style="margin-top:11px">
+   <label class="file">🎬 Video kiezen<input id="videoFile" type="file" accept="video/*"></label>
+   <button id="playAll" class="primary">▶ Start samen</button><button id="pauseAll">Ⅱ Pauzeer samen</button>
+   <button id="toggleOriginal">Origineel geluid: aan</button>
+  </div>
+  <hr>
+  <div class="formgrid">
+   <input id="room" placeholder="Kamercode (leeg laten om een nieuwe kamer te maken)" value="">
+   <input id="nickname" placeholder="Jouw naam">
+   <button class="primary wide" id="join">Maak kamer / deelnemen</button>
+   <button class="good wide" id="solo">▶ Alleen starten (zonder vrienden)</button>
+  </div>
+  <div class="row" style="margin-top:8px"><button id="copyInvite">Kopieer uitnodigingslink</button><span class="tiny grow" id="roomInfo">Laat de code leeg om een kamer te maken. Vul een bestaande code in om mee te doen.</span></div>
+ </div>
+ <div class="panel">
+  <div class="row"><div class="grow"><h2 style="margin-bottom:3px">✨ AI-dialogen herkennen</h2><div class="tiny">Lokale AI haalt de gesproken tekst uit je video en zet die op tijdcodes. Geen betaalde AI-sleutel.</div></div><button id="analyze" class="primary">Analyseer video</button></div>
+  <div class="row" style="margin-top:10px"><label class="file">Importeer SRT/VTT<input id="subs" type="file" accept=".srt,.vtt"></label><span class="tiny grow" id="aiStatus">Wacht op video of ondertitels.</span></div>
+  <div class="notice" style="margin-top:10px"><span class="ai-pill">AI IN DE APP · LOKAAL</span> De originele film blijft hoorbaar. Per zin kun je de originele timing terugluisteren, de geluidsgolf bekijken en je eigen take opnemen. AI groepeert stemmen automatisch waar mogelijk. Koppel daarna elke herkende stem aan een speler en controleer korte zinnen.</div>
+ </div>
+ <div class="panel">
+  <div class="row"><h2 class="grow">Dialoog & stemopnames</h2><button id="autoAssign">✨ Verdeel per herkende stem</button><button id="addLine">+ Regel</button><button id="exportSrt">Exporteer SRT</button><button id="exportMovie" class="primary">Maak nagesynchroniseerde MP4</button></div>
+  <div class="dialogues" id="dialogues"><div class="placeholder">Nog geen dialogen. Importeer ondertitels of voer AI-analyse uit.</div></div>
+ </div>
+</section>
+<aside class="right stack">
+ <div class="panel"><h2>👥 Deelnemers</h2><div class="people" id="participants"><div class="tiny">Nog niet verbonden.</div></div><hr><button class="good" id="mic">🎙 Microfoon aanzetten</button><div class="tiny" id="micStatus">Je microfoon staat uit.</div><div class="tiny">Live audio gebruikt een directe browserverbinding. Sta microfoontoegang toe.</div></div>
+ <div class="panel"><h2>🎭 Personages & rolverdeling</h2><div class="roles" id="roles"></div><hr><div class="formgrid"><input id="roleName" placeholder="Personage"><input id="actorName" placeholder="Wie spreekt?"><button id="addRole" class="wide">Personage toevoegen</button></div></div>
+ <div class="panel"><h2>📦 Project</h2><div class="row"><button id="saveProject">Project opslaan</button><label class="file">Project openen<input id="openProject" type="file" accept=".json"></label></div><p class="tiny">Projectbestand bewaart dialogen, personages en tijdcodes. Bewaar video en opgenomen audiobestanden apart.</p><div class="notice">Solo-modus werkt zonder vrienden. Voor AI, MP4-upload en export is de Filmstupim-verwerkingsserver nodig. Zie README voor de installatie.</div></div>
+</aside>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/config.js"></script>
+<script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+<script>
+const API_BASE=(window.FILMSTUPIM_API_URL||'').replace(/\/$/,'');
+const api=(p)=>API_BASE+p;
+const $=id=>document.getElementById(id), movie=$('movie');
+let socket=null,roomId='',selfName='',memberToken='',supabaseClient=null,stream=null,pcs=new Map(),roles=[],lines=[],originalMuted=false,recording=false,originalPeaks=[],analysisStarted=false,soloMode=false;
+const ice={iceServers:[{urls:'stun:stun.l.google.com:19302'}]};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function renderRoles(){ $('roles').innerHTML=roles.map((r,i)=>`<div class="role"><div><label class="tiny">Personage / stemnaam<input data-role-name="${i}" value="${esc(r.name)}" placeholder="Bijv. Woody"></label><label class="tiny">Wie spreekt dit in?<input data-actor="${i}" value="${esc(r.actor||'')}" placeholder="Naam speler"></label></div><button class="warn" data-rdel="${i}">Verwijder</button></div>`).join('')||'<div class="tiny">De AI maakt hier automatisch een rol per herkende stem.</div>';document.querySelectorAll('[data-actor]').forEach(x=>x.onchange=()=>{roles[+x.dataset.actor].actor=x.value.trim()});document.querySelectorAll('[data-role-name]').forEach(x=>x.onchange=()=>{let i=+x.dataset.roleName,old=roles[i].name,next=x.value.trim()||old;roles[i].name=next;lines.forEach(l=>{if(l.character===old)l.character=next});renderLines()});document.querySelectorAll('[data-rdel]').forEach(b=>b.onclick=()=>{roles.splice(+b.dataset.rdel,1);renderRoles();renderLines()})}
+function renderLines(){
+ $('dialogues').innerHTML=lines.map((l,i)=>`<div class="dialogue"><div class="time">${Number(l.start||0).toFixed(1)}s</div><div><p>${esc(l.text)}</p><canvas class="wave" id="wave-${i}" width="700" height="100"></canvas><div class="row"><button data-original="${i}">▶ Origineel horen</button><select data-roleline="${i}"><option value="">Kies personage</option>${roles.map(r=>`<option value="${esc(r.name)}" ${l.character===r.name?'selected':''}>${esc(r.name)}</option>`).join('')}</select><button data-record="${i}">● Neem op</button><button data-playtake="${i}" ${l.audio?'':'disabled'}>▶ Eigen take</button>${l.audio?`<button data-downloadtake="${i}">↓ Download</button>`:''}<button class="warn" data-ldel="${i}">×</button></div><div class="meta">Tot ${Number(l.end||0).toFixed(1)}s · Spreker: ${esc(l.speaker||'zelf toewijzen')} · ${l.audio?'Take opgenomen':'nog geen take'}</div>${l.audio?`<audio class="audio" controls src="${l.audio}"></audio>`:''}</div></div>`).join('')||'<div class="placeholder">Nog geen dialogen.</div>';
+ document.querySelectorAll('[data-roleline]').forEach(s=>s.onchange=()=>lines[+s.dataset.roleline].character=s.value);
+ document.querySelectorAll('[data-ldel]').forEach(b=>b.onclick=()=>{lines.splice(+b.dataset.ldel,1);renderLines()});
+ document.querySelectorAll('[data-record]').forEach(b=>b.onclick=()=>recordTake(+b.dataset.record));
+ document.querySelectorAll('[data-playtake]').forEach(b=>b.onclick=()=>{let a=lines[+b.dataset.playtake].audio;if(a)new Audio(a).play()});
+ document.querySelectorAll('[data-original]').forEach(b=>b.onclick=()=>playOriginalLine(+b.dataset.original));
+ document.querySelectorAll('[data-downloadtake]').forEach(b=>b.onclick=()=>{let l=lines[+b.dataset.downloadtake],a=document.createElement('a');a.href=l.audio;a.download=`filmstupim-take-${+b.dataset.downloadtake+1}.webm`;a.click()});
+ drawWaveforms();
+}
+function playOriginalLine(i){let l=lines[i];if(!l||!movie.src)return;movie.muted=false;originalMuted=false;$('toggleOriginal').textContent='Origineel geluid: aan';movie.currentTime=Math.max(0,Number(l.start)||0);movie.play().then(()=>{clearTimeout(window.lineStopTimer);window.lineStopTimer=setTimeout(()=>movie.pause(),Math.max(500,((Number(l.end)||0)-(Number(l.start)||0))*1000))}).catch(()=>{$('aiStatus').textContent='Druk eerst op afspelen om de originele audio te horen.'})}
+function drawWaveforms(){lines.forEach((l,i)=>{let c=$('wave-'+i);if(!c)return;let x=c.getContext('2d'),w=c.width,h=c.height;x.clearRect(0,0,w,h);x.strokeStyle='#a78bfa';x.lineWidth=3;let duration=movie.duration||Math.max(1,...lines.map(z=>z.end||1)),from=Math.floor((l.start/duration)*originalPeaks.length),to=Math.max(from+1,Math.floor((l.end/duration)*originalPeaks.length));for(let px=0;px<w;px++){let idx=from+Math.floor((px/w)*(to-from)),v=originalPeaks[idx]||(.08+((Math.sin(idx*12.3)*.5+.5)*.12));let amp=Math.max(3,v*(h*.82));x.beginPath();x.moveTo(px,h/2-amp/2);x.lineTo(px,h/2+amp/2);x.stroke()}})}
+async function buildWaveform(file){originalPeaks=[];try{let AC=window.AudioContext||window.webkitAudioContext,ctx=new AC(),buf=await ctx.decodeAudioData(await file.arrayBuffer()),ch=buf.getChannelData(0),bins=1600,step=Math.max(1,Math.floor(ch.length/bins));for(let i=0;i<bins;i++){let max=0;for(let j=i*step;j<Math.min(ch.length,(i+1)*step);j+=4)max=Math.max(max,Math.abs(ch[j]));originalPeaks.push(max)}ctx.close();drawWaveforms()}catch(e){originalPeaks=[];drawWaveforms()}}
+
+$('addRole').onclick=()=>{let n=$('roleName').value.trim();if(!n)return;roles.push({name:n,actor:$('actorName').value.trim()});$('roleName').value='';$('actorName').value='';renderRoles();renderLines()};
+$('autoAssign').onclick=()=>{let found=[...new Set(lines.map(l=>l.speaker).filter(s=>s&&s.startsWith('Spreker ')))];if(!found.length){$('aiStatus').textContent='Er zijn nog geen herkende stemmen. Analyseer eerst de originele video.';return}roles=found.map(name=>({name,actor:roles.find(r=>r.name===name)?.actor||''}));lines.forEach(l=>{if(l.speaker&&found.includes(l.speaker))l.character=l.speaker});renderRoles();renderLines();$('aiStatus').textContent=`${found.length} stemrollen automatisch verdeeld. Vul per stem in wie hem inspreekt en controleer de herkenning.`};
+$('addLine').onclick=()=>{let t=movie.currentTime||0;lines.push({start:t,end:t+3,text:'Nieuwe dialoogregel',character:'',speaker:'',audio:null});renderLines()};
+$('videoFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;analysisStarted=false;$('empty').style.display='none';$('aiStatus').textContent='Film uploaden naar de hostserver…';try{let fd=new FormData();fd.append('video',f);fd.append('room',roomId||$('room').value.trim());let up=await fetch(api('/api/video'),{method:'POST',body:fd}),ud=await up.json();if(!up.ok)throw Error(ud.error||'Upload mislukt');movie.src=api(ud.url)+'?v='+Date.now();$('aiStatus').textContent=f.name+' gedeeld met de kamer · geluidsgolf wordt opgebouwd…';buildWaveform(f);movie.onloadedmetadata=()=>{if(!analysisStarted){analysisStarted=true;runAnalysis(f)}}}catch(err){movie.src=URL.createObjectURL(f);$('aiStatus').textContent='Serverupload niet gelukt: '+err.message+' · alleen lokaal laden.';buildWaveform(f);movie.onloadedmetadata=()=>{if(!analysisStarted){analysisStarted=true;runAnalysis(f)}}}};
+$('toggleOriginal').onclick=()=>{originalMuted=!originalMuted;movie.muted=originalMuted;$('toggleOriginal').textContent='Origineel geluid: '+(originalMuted?'uit':'aan')};
+$('playAll').onclick=()=>{movie.play();if(socket?.connected)socket.emit('media',{room:roomId,action:'play',time:movie.currentTime})};
+$('pauseAll').onclick=()=>{movie.pause();if(socket?.connected)socket.emit('media',{room:roomId,action:'pause',time:movie.currentTime})};
+movie.addEventListener('seeked',()=>{if(socket?.connected&&roomId)socket.emit('media',{room:roomId,action:'seek',time:movie.currentTime})});
+async function joinRoom(){
+ if(!window.io){$('roomInfo').textContent='Server niet actief. Volg de README: start de server met npm start en open daarna http://localhost:3000.';return}
+ if(!window.supabase){$('roomInfo').textContent='Supabase-client kon niet laden. Controleer je internetverbinding.';return}
+ const enteredCode=$('room').value.trim().toUpperCase();
+ selfName=$('nickname').value.trim()||'Gast';
+ if(selfName.length>30){$('roomInfo').textContent='Je naam mag maximaal 30 tekens bevatten.';return}
+ $('join').disabled=true;$('roomInfo').textContent='Veilig verbinden met Supabase…';
+ try{
+  if(!supabaseClient){
+   supabaseClient=window.supabase.createClient('https://syqtsixcwjhnyornpubn.supabase.co','sb_publishable_5EPEAEjp_C9W1K2TqL4pfA_BbJBQ8YT');
+  }
+  let result;
+  if(enteredCode){
+   const {data,error}=await supabaseClient.rpc('filmstupim_join_room',{p_code:enteredCode,p_display_name:selfName});
+   if(error)throw error;
+   result=data;roomId=enteredCode;
+  }else{
+   const {data,error}=await supabaseClient.rpc('filmstupim_create_room',{p_host_name:selfName});
+   if(error)throw error;
+   result=data;roomId=result.code;$('room').value=roomId;
+  }
+  memberToken=result.member_token;
+  if(!memberToken)throw new Error('Geen toegangstoken ontvangen. Controleer de Supabase-functies.');
+  if(socket){socket.disconnect();socket=null}
+  socket=io(API_BASE||undefined,{transports:['websocket','polling']});
+  socket.emit('join',{room:roomId,name:selfName,memberToken});
+  socket.on('joined',d=>{
+   $('connection').textContent='● Verbonden · '+roomId;
+   $('roomInfo').textContent='Kamer '+roomId+' is actief. Deel de code of uitnodigingslink.';
+   drawParticipants(d.peers.concat([{id:socket.id,name:selfName}]));
+   d.peers.forEach(p=>connectPeer(p.id,true));
+   $('join').disabled=false;
+  });
+  socket.on('room-error',msg=>{$('roomInfo').textContent=msg||'Geen toegang tot deze kamer.';$('join').disabled=false;socket.disconnect()});
+  socket.on('room-full',()=>{$('roomInfo').textContent='Deze kamer zit vol (maximaal 4 deelnemers).';$('join').disabled=false});
+  socket.on('peer-joined',d=>{drawParticipants(d.all);connectPeer(d.id,false)});
+  socket.on('peer-left',d=>{pcs.get(d.id)?.close();pcs.delete(d.id);drawParticipants(d.all)});
+  socket.on('signal',async d=>{let pc=pcs.get(d.from)||createPeer(d.from);if(d.signal.type==='offer'){await pc.setRemoteDescription(d.signal);let a=await pc.createAnswer();await pc.setLocalDescription(a);socket.emit('signal',{to:d.from,signal:pc.localDescription})}else if(d.signal.type==='answer'){await pc.setRemoteDescription(d.signal)}else if(d.signal.candidate){try{await pc.addIceCandidate(d.signal)}catch(e){}}});
+  socket.on('video-ready',d=>{if(d.url){movie.src=d.url+'?v='+Date.now();$('empty').style.display='none';$('aiStatus').textContent='Host heeft video gedeeld: '+(d.name||'film')}});
+  socket.on('media',d=>{if(d.action==='play'){movie.currentTime=d.time;movie.play().catch(()=>{})}if(d.action==='pause'){movie.currentTime=d.time;movie.pause()}if(d.action==='seek')movie.currentTime=d.time});
+  socket.on('transcript',d=>{if(d.lines)lines=d.lines.map(l=>({...l,audio:l.audio||null}));if(d.speakers?.length&&!roles.length)roles=d.speakers.map(s=>({name:s,actor:''}));renderRoles();renderLines();$('aiStatus').textContent='Projectwijziging gedeeld met kamer.'});
+  socket.on('connect_error',()=>{$('roomInfo').textContent='Verbinding met de hostserver mislukt. Controleer of de server actief is.';$('join').disabled=false});
+ }catch(err){
+  $('roomInfo').textContent='Kamerverbinding mislukt: '+(err.message||'controleer de kamercode en Supabase-configuratie');
+  $('join').disabled=false;
+ }
+}
+$('join').onclick=()=>{soloMode=false;joinRoom()};
+$('solo').onclick=()=>{soloMode=true;roomId='';selfName=$('nickname').value.trim()||'Solo';if(socket){socket.disconnect();socket=null}pcs.forEach(pc=>pc.close());pcs.clear();if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('connection').textContent='● Solo-modus';$('participants').innerHTML='<div class="person"><b>Jij</b><span class="tiny">Alleen</span></div>';$('micStatus').textContent='Live microfoonchat uitgeschakeld in solo-modus.';$('roomInfo').textContent='Je werkt alleen. Je kunt direct een MP4 uploaden, dialogen analyseren, rollen inspreken en exporteren. De lokale server moet wel actief zijn voor AI en MP4-export.';$('aiStatus').textContent='Solo-modus actief. Kies een MP4-bestand om te beginnen.'};
+function drawParticipants(a){$('participants').innerHTML=a.map(p=>`<div class="person"><b>${esc(p.name)}</b><span class="tiny">${p.id===socket?.id?'Jij':'Online'}</span></div>`).join('')||'<div class="tiny">Geen deelnemers.</div>'}
+function createPeer(id){
+ let pc=new RTCPeerConnection(ice);pcs.set(id,pc);
+ if(stream)stream.getTracks().forEach(t=>pc.addTrack(t,stream));
+ pc.onicecandidate=e=>{if(e.candidate)socket.emit('signal',{to:id,signal:e.candidate})};
+ pc.ontrack=e=>{let audio=document.querySelector(`audio[data-peer="${id}"]`);if(!audio){audio=document.createElement('audio');audio.autoplay=true;audio.dataset.peer=id;audio.style.display='none';document.body.appendChild(audio)}audio.srcObject=e.streams[0]};
+ pc.onnegotiationneeded=async()=>{try{let offer=await pc.createOffer();await pc.setLocalDescription(offer);socket.emit('signal',{to:id,signal:pc.localDescription})}catch(e){console.error(e)}};
+ return pc;
+}
+async function connectPeer(id,initiator){let pc=createPeer(id);if(initiator){let offer=await pc.createOffer();await pc.setLocalDescription(offer);socket.emit('signal',{to:id,signal:pc.localDescription})}}
+$('mic').onclick=async()=>{if(soloMode){$('micStatus').textContent='Live audio is alleen nodig in een gedeelde kamer.';return}try{if(!stream){stream=await navigator.mediaDevices.getUserMedia({audio:true});for(let [id,pc] of pcs){let sender=pc.getSenders().find(s=>s.track?.kind==='audio');if(sender)await sender.replaceTrack(stream.getAudioTracks()[0]);else pc.addTrack(stream.getAudioTracks()[0],stream)}$('mic').textContent='Microfoon uitzetten';$('micStatus').textContent='Microfoon live';}else{stream.getTracks().forEach(t=>t.stop());stream=null;for(let pc of pcs.values())for(let s of pc.getSenders())if(s.track?.kind==='audio')await s.replaceTrack(null);$('mic').textContent='🎙 Microfoon aanzetten';$('micStatus').textContent='Microfoon uit';}}catch(e){$('micStatus').textContent='Microfoon niet beschikbaar. Controleer HTTPS en toestemming.'}};
+async function recordTake(i){try{let s=await navigator.mediaDevices.getUserMedia({audio:true}),chunks=[],rec=new MediaRecorder(s);rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onstop=async()=>{let blob=new Blob(chunks,{type:rec.mimeType||'audio/webm'});lines[i].audio=URL.createObjectURL(blob);s.getTracks().forEach(t=>t.stop());$('aiStatus').textContent='Opname opslaan en delen…';try{let fd=new FormData();fd.append('take',blob,`take-${i+1}.webm`);fd.append('id',String(i+1));let r=await fetch(api('/api/take'),{method:'POST',body:fd}),d=await r.json();if(!r.ok)throw Error(d.error||'Opslaan mislukt');lines[i].takeFile=d.file;$('aiStatus').textContent='Take opgeslagen op de server.';if(socket?.connected)socket.emit('transcript',{room:roomId,lines:lines.map(({audio,...x})=>x),speakers:roles.map(x=>x.name)});}catch(e){$('aiStatus').textContent='Take alleen op dit toestel bewaard: '+e.message}renderLines()};let duration=Math.max(1500,(Number(lines[i].end)-Number(lines[i].start))*1000);rec.start();$('aiStatus').textContent='Opname loopt ongeveer '+(duration/1000).toFixed(1)+' seconden…';setTimeout(()=>{if(rec.state!=='inactive')rec.stop()},duration)}catch(e){alert('Microfoontoegang mislukt. Gebruik HTTPS en geef toestemming.')}};
+$('copyInvite').onclick=async()=>{let u=location.origin+location.pathname+'?room='+encodeURIComponent(roomId||$('room').value.trim().toUpperCase());try{await navigator.clipboard.writeText(u);$('roomInfo').textContent='Uitnodigingslink gekopieerd: '+u}catch(e){$('roomInfo').textContent=u}};
+const params=new URLSearchParams(location.search);if(params.get('room'))$('room').value=params.get('room').toUpperCase();
+function parseSubs(text){let out=[];for(let b of text.replace(/\r/g,'').split(/\n\s*\n/)){let m=b.match(/(\d{2}):(\d{2}):(\d{2})[,.](\d{3})\s*-->\s*(\d{2}):(\d{2}):(\d{2})[,.](\d{3})/);if(!m)continue;let n=m.slice(1).map(Number),start=n[0]*3600+n[1]*60+n[2]+n[3]/1000,end=n[4]*3600+n[5]*60+n[6]+n[7]/1000,txt=b.split('\n').slice(2).join(' ').replace(/<[^>]*>/g,'').trim();if(txt)out.push({start,end,text:txt,character:'',speaker:'',audio:null})}return out}
+$('subs').onchange=async e=>{let f=e.target.files[0];if(!f)return;lines=parseSubs(await f.text());renderLines();$('aiStatus').textContent=lines.length+' ondertitelregels geïmporteerd.'};
+async function runAnalysis(f){let fd=new FormData();fd.append('video',f);$('analyze').disabled=true;$('aiStatus').textContent='Lokale AI haalt audio uit de MP4 en herkent de dialogen…';try{let r=await fetch(api('/api/transcribe'),{method:'POST',body:fd}),d=await r.json();if(!r.ok)throw Error(d.error||'Analyse mislukt');lines=d.lines||[];roles=(d.speakers||[]).map(s=>({name:s,actor:''}));renderRoles();renderLines();$('aiStatus').textContent=lines.length+' dialoogfragmenten herkend · '+(d.language||'taal automatisch herkend')+'. '+(d.speakerNote||'Controleer de sprekerlabels.')+' Stemisolatie: '+(d.separation||'niet bekend')+'.';if(socket?.connected)socket.emit('transcript',{room:roomId,lines,speakers:d.speakers})}catch(e){$('aiStatus').textContent='AI-analyse niet gelukt: '+e.message}finally{$('analyze').disabled=false}}
+$('analyze').onclick=async()=>{let f=$('videoFile').files[0];if(!f){try{let r=await fetch(api('/media/current'));if(!r.ok)throw Error('Geen vooraf geladen video gevonden.');let b=await r.blob();f=new File([b],'Filmstupim-video.mp4',{type:'video/mp4'})}catch(e){$('aiStatus').textContent='Kies eerst een videobestand.';return}}runAnalysis(f)};
+$('exportMovie').onclick=async()=>{const takes=lines.filter(l=>l.takeFile).map(l=>({file:l.takeFile,start:l.start}));if(!takes.length){$('aiStatus').textContent='Neem eerst minstens één eigen take op.';return}$('exportMovie').disabled=true;$('aiStatus').textContent='MP4 wordt samengesteld op de hostcomputer…';try{let r=await fetch(api('/api/export'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({takes})});if(!r.ok){let d=await r.json();throw Error(d.error||'Export mislukt')}let blob=await r.blob(),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='Filmstupim-dub.mp4';a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);$('aiStatus').textContent='Nagesynchroniseerde MP4 gedownload.'}catch(e){$('aiStatus').textContent='Export mislukt: '+e.message}finally{$('exportMovie').disabled=false}};
+$('saveProject').onclick=()=>{let data={roles,lines:lines.map(({audio,...l})=>l)};let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.href=u;a.download='filmstupim-project.json';a.click();URL.revokeObjectURL(u)};
+$('openProject').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());roles=d.roles||[];lines=d.lines||[];renderRoles();renderLines()}catch(err){alert('Dit projectbestand kan niet worden geopend.')}};
+$('exportSrt').onclick=()=>{let stamp=t=>{let ms=Math.max(0,Math.round(t*1000)),h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),s=Math.floor(ms%60000/1000),z=ms%1000;return [h,m,s].map(v=>String(v).padStart(2,'0')).join(':')+','+String(z).padStart(3,'0')};let s=lines.map((l,i)=>`${i+1}\n${stamp(l.start)} --> ${stamp(l.end)}\n${l.text}`).join('\n\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/plain'}));a.download='filmstupim-dialogen.srt';a.click()};
+renderRoles();renderLines();
+(async()=>{try{let h=await fetch(api('/api/health')).then(r=>r.json());if(h.video){$('empty').style.display='none';movie.src=api('/media/current?start='+Date.now());movie.load();$('aiStatus').textContent='Voorbereide Toy Story-video geladen met achtergrondgeluid zonder dialogen. Druk op Analyseer video om de stemmen automatisch te herkennen.';}}catch(e){}})();
+</script></body></html>
