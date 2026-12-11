@@ -8,10 +8,10 @@ const {spawn}=require('child_process');
 const SUPABASE_URL='https://syqtsixcwjhnyornpubn.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_5EPEAEjp_C9W1K2TqL4pfA_BbJBQ8YT';
 const app=express();
-app.use(express.static(path.join(__dirname, "..", "site")));
+app.use(express.static(path.join(__dirname, "site")));
 
 app.get("/", (req, res) => {
-  res.sendFile(path.join(__dirname, "..", "site", "index.html"));
+  res.sendFile(path.join(__dirname, "site", "index.html"));
 });
 const httpServer=http.createServer(app);
 const allowedOrigins=(process.env.CORS_ORIGIN||'*').split(',').map(x=>x.trim());
