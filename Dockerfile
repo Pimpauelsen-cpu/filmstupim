@@ -1,6 +1,6 @@
 FROM node:20-bookworm
 ENV DEBIAN_FRONTEND=noninteractive PYTHON=python3 WHISPER_MODEL=tiny WHISPER_DEVICE=cpu WHISPER_COMPUTE_TYPE=int8 DISABLE_DEMUCS=1
-RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-pip ffmpeg && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-pip python3-dev build-essential ffmpeg && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY backend/package.json ./package.json
 RUN npm install --omit=dev
