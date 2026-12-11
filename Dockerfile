@@ -3,6 +3,7 @@ ENV DEBIAN_FRONTEND=noninteractive PYTHON=python3 WHISPER_MODEL=tiny WHISPER_DEV
 RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-pip python3-dev build-essential ffmpeg && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY backend/package.json ./package.json
+COPY site/ ./site
 RUN npm install --omit=dev
 COPY backend/ ./
 RUN python3 -m pip install --no-cache-dir --break-system-packages -r requirements-cloud.txt
